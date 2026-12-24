@@ -1,65 +1,76 @@
-import * as C from './contenuti';
+import { Sometype_Mono, Wittgenstein } from 'next/font/google';
 import { Esterno, Foglio, Funzione, Laboratorio, Scheda, Tavola, Testo, Voce, nomeDi } from './Foglio';
 import Motore from './Motore';
-import { RILEVAZIONE, dataLunga, leggiPrezzi } from './prezzi';
+import { RILEVAZIONE, conDecimali, dataLunga, leggiPrezzi } from './prezzi';
+import './trattato.css';
 
-export default async function Trattato() {
+const testo = Wittgenstein({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--testo' });
+const mono = Sometype_Mono({ subsets: ['latin'], variable: '--mono', preload: false });
+
+// `c` sono i testi della lingua scelta: `contenuti.js` per la home, `contenuti.en.js` per /en
+export default async function Trattato({ c }) {
   const prezzi = await leggiPrezzi();
   return (
-    <>
+    <div className={`trattato ${testo.variable} ${mono.variable}`}>
       <canvas id="tela" aria-hidden="true" />
-      <Comandi />
+      <Comandi c={c} />
       <main>
-        <ChiSono />
-        <Siti />
-        <Progetti {...prezzi} />
-        <Lavoro />
-        <Linguaggi />
-        <Computer />
-        <Contatti />
+        <ChiSono c={c} />
+        <Siti c={c} />
+        <Progetti c={c} {...prezzi} />
+        <Lavoro c={c} />
+        <Linguaggi c={c} />
+        <Computer c={c} />
+        <Contatti c={c} />
       </main>
-      <Motore />
-    </>
+      <Motore lettere={c.LETTERE} />
+    </div>
   );
 }
 
-function Comandi() {
-  const livelli = [
-    ['1', 'Solo le sette frasi', '1'],
-    ['2', 'Anche le spiegazioni', '1.1'],
-    ['3', 'Tutto', '1.11'],
-  ];
+function Comandi({ c }) {
+  const { salta, inizio, barra, fino, livelli, codice, indice, lingua } = c.comandi;
   return (
     <>
       <a className="salta" href="#p1">
-        Salta al testo
+        {salta}
       </a>
-      <a className="firma" href="#p1" aria-label="Y.C, torna all’inizio">
+      <a className="firma" href="#p1" aria-label={inizio}>
         Y.C
       </a>
-      <div className="barra" role="group" aria-label="Come leggere">
+      <div className="barra" role="group" aria-label={barra}>
         <fieldset>
-          <legend>Leggi fino a</legend>
-          {livelli.map(([valore, nome, segno]) => (
-            <label key={valore}>
+          <legend>{fino}</legend>
+          {['1', '1.1', '1.11'].map((segno, i) => (
+            <label key={segno}>
               <input
                 type="radio"
                 name="prof"
-                value={valore}
-                defaultChecked={valore === '3'}
-                aria-label={nome}
+                value={i + 1}
+                defaultChecked={i === 2}
+                aria-label={livelli[i]}
               />
               <span>{segno}</span>
             </label>
           ))}
         </fieldset>
         <button type="button" id="codice" aria-pressed="false">
-          Codice
+          {codice}
         </button>
+        {/* cambia il layout radice, quindi la pagina si ricarica comunque; il motore aggiunge la sezione (#p3) */}
+        <a
+          className="lingua"
+          href={lingua.href}
+          hrefLang={lingua.lingua}
+          lang={lingua.lingua}
+          aria-label={lingua.nome}
+        >
+          {lingua.sigla}
+        </a>
       </div>
-      <nav className="indice" aria-label="Proposizioni">
+      <nav className="indice" aria-label={indice}>
         <i className="quadrato" aria-hidden="true" />
-        {C.INDICE.map((nome, i) => (
+        {c.INDICE.map((nome, i) => (
           <a href={`#p${i + 1}`} key={nome}>
             <b>{i + 1}</b>
             <span>{nome}</span>
@@ -70,8 +81,8 @@ function Comandi() {
   );
 }
 
-function ChiSono() {
-  const s = C.chiSono;
+function ChiSono({ c }) {
+  const s = c.chiSono;
   return (
     <Foglio
       n={1}
@@ -84,17 +95,17 @@ function ChiSono() {
           <p className="attacco">{s.attacco}</p>
           <div className="azioni">
             <a className="bottone pieno" href="#p3">
-              Guarda i progetti
+              {s.progetti}
             </a>
             <a className="bottone" href="#p7">
-              Scrivimi
+              {c.comandi.scrivimi}
             </a>
           </div>
           <div className="spiega">
-            <Tavola f="1000" />
+            <Tavola c={c} f="1000" />
             <div>
               <p>
-                <output className="nome">{nomeDi('1000')}</output>
+                <output className="nome">{nomeDi(c, '1000')}</output>
               </p>
               <p>{s.spiegazione}</p>
             </div>
@@ -103,21 +114,30 @@ function ChiSono() {
       }
     >
       {s.voci.map((v, i) => (
-        <Voce key={i} n={`1.${i + 1}`} voce={v} passo={v.figura && 'passo'} img={v.figura && 0} />
+        <Voce c={c} key={i} n={`1.${i + 1}`} voce={v} passo={v.figura && 'passo'} img={v.figura && 0} />
       ))}
     </Foglio>
   );
 }
 
-function Siti() {
-  const s = C.siti;
+function Siti({ c }) {
+  const s = c.siti;
   return (
-    <Foglio n={2} f="1111" sezione={s} col={4} colm={5} sim capo={<Funzione f="1111" perche={s.perche} />}>
+    <Foglio
+      n={2}
+      f="1111"
+      sezione={s}
+      col={4}
+      colm={5}
+      sim
+      capo={<Funzione c={c} f="1111" perche={s.perche} />}
+    >
       {s.voci.map((v, i) => (
         <Voce
+          c={c}
           key={v.dominio}
           n={`2.${i + 1}`}
-          voce={{ ...v, link: [[`https://${v.dominio}`, `Apri ${v.dominio}`]] }}
+          voce={{ ...v, link: [[`https://${v.dominio}`, `${c.comandi.apri} ${v.dominio}`]] }}
           passo="passo alto"
           img={i + 1}
         />
@@ -126,10 +146,22 @@ function Siti() {
   );
 }
 
-function Progetti({ giorno, paesi }) {
-  const s = C.progetti;
-  const inciso = (p) => `${p.prezzo}|${p.quota.toFixed(3)}`;
-  const [primo] = paesi;
+function Progetti({ c, giorno, paesi }) {
+  const s = c.progetti;
+  const { formato } = c.sito;
+  const pronti = paesi.map(({ chiave, prezzo, imposte }) => {
+    const [nome, dove] = s.paesi[chiave];
+    const inPrezzo = conDecimali(prezzo, formato, 3);
+    return {
+      nome,
+      dove,
+      prezzo: inPrezzo,
+      imposte: conDecimali(imposte, formato, 0, 1),
+      inciso: `${inPrezzo}|${(imposte / 100).toFixed(3)}`,
+    };
+  });
+  const [primo] = pronti;
+  const valori = { ...primo, data: dataLunga(RILEVAZIONE, formato) };
   return (
     <Foglio
       n={3}
@@ -140,13 +172,13 @@ function Progetti({ giorno, paesi }) {
       capo={
         <>
           <p className="attacco">{s.attacco}</p>
-          <div className="paesi" role="group" aria-label="Un litro di benzina, paese per paese">
-            {paesi.map((p) => (
+          <div className="paesi" role="group" aria-label={s.gruppo}>
+            {pronti.map((p) => (
               <button
                 type="button"
                 className="paese"
                 key={p.nome}
-                data-num={inciso(p)}
+                data-num={p.inciso}
                 data-prezzo={p.prezzo}
                 data-dove={p.dove}
                 data-imposte={p.imposte}
@@ -156,15 +188,12 @@ function Progetti({ giorno, paesi }) {
               </button>
             ))}
           </div>
-          <Scheda fonte={s.fonte} giorno={giorno} limiti={s.limiti}>
+          <Scheda c={c} fonte={s.fonte} giorno={giorno} limiti={s.limiti}>
             <output className="prezzo">
               <b>
-                <span data-campo="prezzo">{primo.prezzo}</span>&nbsp;€
+                <Frase modello={s.prezzo} valori={valori} />
               </b>{' '}
-              per un litro di benzina <span data-campo="dove">{primo.dove}</span>.{' '}
-              {giorno === RILEVAZIONE ? 'Il ' : `Al ${dataLunga(RILEVAZIONE)} il `}
-              <span data-campo="imposte">{primo.imposte}</span>%{' '}
-              {giorno === RILEVAZIONE ? 'sono imposte' : 'erano imposte'}: è la parte rossa della barra.
+              <Frase modello={giorno === RILEVAZIONE ? s.frase : s.fraseDatata} valori={valori} />
             </output>
           </Scheda>
         </>
@@ -172,11 +201,12 @@ function Progetti({ giorno, paesi }) {
     >
       {s.voci.map((v, i) => (
         <Voce
+          c={c}
           key={i}
           n={`3.${i + 1}`}
           voce={v}
           passo="passo alto"
-          num={i === 0 ? inciso(primo) : undefined}
+          num={i === 0 ? primo.inciso : undefined}
           img={v.figura && 4}
         />
       ))}
@@ -184,8 +214,21 @@ function Progetti({ giorno, paesi }) {
   );
 }
 
-function Lavoro() {
-  const s = C.lavoro;
+// Riempie i {campi} di una frase. Il motore li riscrive quando si sceglie un altro paese.
+function Frase({ modello, valori }) {
+  return modello.split(/\{(\w+)\}/).map((pezzo, i) =>
+    i % 2 ? (
+      <span key={i} data-campo={pezzo}>
+        {valori[pezzo]}
+      </span>
+    ) : (
+      pezzo
+    ),
+  );
+}
+
+function Lavoro({ c }) {
+  const s = c.lavoro;
   const { alt, corsie, anni } = s.tempo;
   return (
     <Foglio
@@ -196,17 +239,17 @@ function Lavoro() {
       colm={6}
       capo={
         <>
-          <Funzione f="1010" perche={s.perche} />
+          <Funzione c={c} f="1010" perche={s.perche} />
           <div className="tempo" role="img" aria-label={alt}>
-            {corsie.map((c) => (
-              <div className="corsia" key={c.nome}>
+            {corsie.map((b) => (
+              <div className="corsia" key={b.nome}>
                 {/* la barra di oggi viene allungata dal motore, con la data del visitatore */}
                 <b
-                  className={c.classe}
-                  id={c.a ? undefined : 'oggi'}
-                  style={{ '--a': c.da, '--b': c.a ?? 2026.98 }}
+                  className={b.classe}
+                  id={b.a ? undefined : 'oggi'}
+                  style={{ '--a': b.da, '--b': b.a ?? 2026.98 }}
                 >
-                  {c.dentro ? c.nome : <span>{c.nome}</span>}
+                  {b.dentro ? b.nome : <span>{b.nome}</span>}
                 </b>
               </div>
             ))}
@@ -222,19 +265,27 @@ function Lavoro() {
       }
     >
       {s.voci.map((v, i) => (
-        <Voce key={i} n={`4.${i + 1}`} voce={v} />
+        <Voce c={c} key={i} n={`4.${i + 1}`} voce={v} />
       ))}
     </Foglio>
   );
 }
 
-function Linguaggi() {
-  const s = C.linguaggi;
+function Linguaggi({ c }) {
+  const s = c.linguaggi;
   return (
-    <Foglio n={5} f="1110" sezione={s} col={4} colm={5} sim capo={<Funzione f="1110" perche={s.perche} />}>
+    <Foglio
+      n={5}
+      f="1110"
+      sezione={s}
+      col={4}
+      colm={5}
+      sim
+      capo={<Funzione c={c} f="1110" perche={s.perche} />}
+    >
       {s.voci.map((v, i) => (
-        <Voce key={i} n={`5.${i + 1}`} voce={v}>
-          {v.laboratorio && <Laboratorio scelta="1110" />}
+        <Voce c={c} key={i} n={`5.${i + 1}`} voce={v}>
+          {v.laboratorio && <Laboratorio c={c} scelta="1110" />}
         </Voce>
       ))}
     </Foglio>
@@ -242,8 +293,8 @@ function Linguaggi() {
 }
 
 // Qui la carta sparisce: il modello 3D lo disegna `pc.js`, caricato solo quando ci si avvicina.
-function Computer() {
-  const s = C.pc;
+function Computer({ c }) {
+  const s = c.pc;
   return (
     <section
       className="foglio macchina"
@@ -270,7 +321,7 @@ function Computer() {
           </div>
         </div>
         <div className="scena">
-          <canvas id="pc" role="img" aria-label={s.alt} />
+          <canvas id="pc" role="img" aria-label={s.alt} data-serigrafia={s.serigrafia} />
           <svg className="fili" aria-hidden="true">
             {s.pezzi.map((p) => (
               <path key={p.id} pathLength="1" strokeDasharray="1" />
@@ -289,7 +340,9 @@ function Computer() {
           <div className="nota">
             <p>{s.nota}</p>
             <button type="button" className="bottone pieno accendi" aria-pressed="false">
-              <span className="stato">Rimonta e accendi</span>
+              <span className="stato" data-acceso={s.tasto.acceso} data-spento={s.tasto.spento}>
+                {s.tasto.spento}
+              </span>
             </button>
           </div>
         </div>
@@ -298,8 +351,8 @@ function Computer() {
   );
 }
 
-function Contatti() {
-  const s = C.contatti;
+function Contatti({ c }) {
+  const s = c.contatti;
   return (
     <Foglio
       n={7}
@@ -312,8 +365,8 @@ function Contatti() {
         <>
           <p className="attacco">{s.attacco}</p>
           <div className="azioni">
-            <a className="bottone pieno" href={`mailto:${C.EMAIL}`}>
-              Scrivimi
+            <a className="bottone pieno" href={`mailto:${c.EMAIL}`}>
+              {c.comandi.scrivimi}
             </a>
             {s.profili.map(([href, nome]) => (
               <Esterno key={nome} href={href} className="bottone">
@@ -321,7 +374,7 @@ function Contatti() {
               </Esterno>
             ))}
           </div>
-          <Funzione f="0001" perche={s.perche} />
+          <Funzione c={c} f="0001" perche={s.perche} />
         </>
       }
       dopo={

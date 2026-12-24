@@ -5,33 +5,30 @@ const FONTE = 'https://mercuriale.vercel.app/api/data';
 // La quota di imposte non è nell'API: resta quella letta su Mercuriale, con la sua data.
 export const RILEVAZIONE = '2026-12-21';
 const PAESI = [
-  { nome: 'Italia', dove: 'in Italia', chiave: 'Italy', prezzo: 1.868, imposte: 54.1 },
-  { nome: 'Francia', dove: 'in Francia', chiave: 'France', prezzo: 1.934, imposte: 52.3 },
-  { nome: 'Germania', dove: 'in Germania', chiave: 'Germany', prezzo: 1.904, imposte: 50.8 },
-  { nome: 'Spagna', dove: 'in Spagna', chiave: 'Spain', prezzo: 1.428, imposte: 36.5 },
-  { nome: 'Polonia', dove: 'in Polonia', chiave: 'Poland', prezzo: 1.311, imposte: 33.8 },
-  { nome: 'Paesi Bassi', dove: 'nei Paesi Bassi', chiave: 'Netherlands', prezzo: 2.088, imposte: 58 },
+  { chiave: 'Italy', prezzo: 1.868, imposte: 54.1 },
+  { chiave: 'France', prezzo: 1.934, imposte: 52.3 },
+  { chiave: 'Germany', prezzo: 1.904, imposte: 50.8 },
+  { chiave: 'Spain', prezzo: 1.428, imposte: 36.5 },
+  { chiave: 'Poland', prezzo: 1.311, imposte: 33.8 },
+  { chiave: 'Netherlands', prezzo: 2.088, imposte: 58 },
 ];
 
-const tre = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-const uno = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 });
-const lungo = new Intl.DateTimeFormat('it-IT', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-export const dataLunga = (giorno) => lungo.format(new Date(giorno));
+// `formato` è la lingua di numeri e date: 'it-IT' o 'en-GB'
+export const dataLunga = (giorno, formato) =>
+  new Intl.DateTimeFormat(formato, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(giorno));
+export const conDecimali = (numero, formato, minimo, massimo = minimo) =>
+  new Intl.NumberFormat(formato, { minimumFractionDigits: minimo, maximumFractionDigits: massimo }).format(
+    numero,
+  );
 
 const pronti = (giorno, prezzi) => ({
   giorno,
-  paesi: PAESI.map((p, i) => ({
-    nome: p.nome,
-    dove: p.dove,
-    prezzo: tre.format(prezzi[i]),
-    imposte: uno.format(p.imposte),
-    quota: p.imposte / 100,
-  })),
+  paesi: PAESI.map((p, i) => ({ chiave: p.chiave, prezzo: prezzi[i], imposte: p.imposte })),
 });
 
 export async function leggiPrezzi() {

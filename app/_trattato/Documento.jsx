@@ -1,27 +1,30 @@
+// Quello che le due lingue hanno in comune fuori dalla pagina: <html>, metadata e dati strutturati.
 const SITO = 'https://yuricopparini.vercel.app/';
-const TITOLO = 'Y.C, tra la filosofia e i computer';
-const DESCRIZIONE =
-  'Portfolio di Yuri Copparini: siti in WordPress, progetti in Next.js come Mercuriale e Mezase, marketing e una laurea in Filosofia. Sette frasi su sette fogli di carta.';
 
-export const metadata = {
+export const metadatiDi = ({ og, indirizzo, titolo, descrizione, anteprima }) => ({
   metadataBase: new URL(SITO),
-  title: TITOLO,
-  description: DESCRIZIONE,
+  title: titolo,
+  description: descrizione,
   openGraph: {
     type: 'website',
-    locale: 'it_IT',
-    url: SITO,
-    title: TITOLO,
-    description: DESCRIZIONE,
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'La prima pagina del portfolio di Y.C' }],
+    locale: og,
+    url: new URL(indirizzo, SITO).href,
+    title: titolo,
+    description: descrizione,
+    images: [{ ...anteprima, width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: TITOLO,
-    description: DESCRIZIONE,
-    images: ['/og-image.jpg'],
+    title: titolo,
+    description: descrizione,
+    images: [anteprima.url],
   },
-};
+});
+
+// Solo per le due home: dice ai motori di ricerca che sono la stessa pagina in due lingue.
+export const traduzioniDi = ({ indirizzo }) => ({
+  alternates: { canonical: indirizzo, languages: { it: '/', en: '/en', 'x-default': '/en' } },
+});
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -40,9 +43,9 @@ const jsonLd = {
   ],
 };
 
-export default function RootLayout({ children }) {
+export default function Documento({ lingua, children }) {
   return (
-    <html lang="it">
+    <html lang={lingua}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>

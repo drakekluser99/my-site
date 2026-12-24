@@ -277,7 +277,7 @@ export async function macchina({ sezione, calmo, stretto, luce, signal }) {
     c.fillStyle = '#e8b23c';
     T1('TUF B550M-PLUS', -7.6, 7.9, 1);
     c.fillStyle = '#e9edee';
-    T1('Montato a mano, Y.C', -7.6, 10.9, 0.62);
+    T1(tela.dataset.serigrafia, -7.6, 10.9, 0.62);
   });
   await cedi();
   const tutto = new T.Group();
@@ -942,7 +942,8 @@ export async function macchina({ sezione, calmo, stretto, luce, signal }) {
     acceso = !acceso;
     mMeta = acceso ? 1 : 0;
     tasto.setAttribute('aria-pressed', acceso);
-    $('.stato', tasto).textContent = acceso ? 'Spegni e smonta' : 'Rimonta e accendi';
+    const stato = $('.stato', tasto);
+    stato.textContent = acceso ? stato.dataset.acceso : stato.dataset.spento;
     chiedi();
   });
 

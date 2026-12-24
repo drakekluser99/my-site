@@ -1,5 +1,5 @@
-// Tutti i testi del sito stanno qui. Ogni voce ha il testo che si legge
-// e il `codice` che lo sostituisce quando si preme «Codice».
+// Tutti i testi italiani stanno qui; quelli inglesi in `contenuti.en.js`, con la stessa forma.
+// Ogni voce ha il testo che si legge e il `codice` che lo sostituisce quando si preme «Codice».
 import foto from './img/foto.jpg';
 import bluebee from './img/bluebee.jpg';
 import easy from './img/easy.jpg';
@@ -9,7 +9,34 @@ import italia from './img/italia.jpg';
 export const EMAIL = 'y.copparini.bluebee@gmail.com';
 const MERCURIALE = 'https://mercuriale.vercel.app/';
 
+export const sito = {
+  lingua: 'it',
+  formato: 'it-IT', // date e numeri: 21 dicembre 2026, 1,868
+  og: 'it_IT',
+  indirizzo: '/',
+  titolo: 'Y.C, tra la filosofia e i computer',
+  descrizione:
+    'Portfolio di Yuri Copparini: siti in WordPress, progetti in Next.js come Mercuriale e Mezase, marketing e una laurea in Filosofia. Sette frasi su sette fogli di carta.',
+  anteprima: { url: '/og-image.jpg', alt: 'La prima pagina del portfolio di Y.C' },
+};
+
 export const INDICE = ['Chi sono', 'Siti', 'Progetti', 'Lavoro', 'Linguaggi', 'PC', 'Contatti'];
+
+export const comandi = {
+  salta: 'Salta al testo',
+  inizio: 'Y.C, torna all’inizio',
+  barra: 'Come leggere',
+  fino: 'Leggi fino a',
+  livelli: ['Solo le sette frasi', 'Anche le spiegazioni', 'Tutto'],
+  codice: 'Codice',
+  indice: 'Proposizioni',
+  lingua: { href: '/en', lingua: 'en', sigla: 'EN', nome: 'EN, English version' },
+  scrivimi: 'Scrivimi',
+  apri: 'Apri',
+};
+
+// falso e vero, come si scrivono nelle tavole
+export const LETTERE = ['F', 'V'];
 
 // Le sedici funzioni di verità di p (filosofia) e q (computer), nell'ordine del Tractatus.
 export const FUNZIONI = [
@@ -31,17 +58,26 @@ export const FUNZIONI = [
   ['0000', 'mai vera'],
 ];
 export const CASI = [
-  'filosofia sì, computer sì',
-  'filosofia no, computer sì',
-  'filosofia sì, computer no',
-  'filosofia no, computer no',
+  'filosofia sì, computer sì: vera',
+  'filosofia no, computer sì: vera',
+  'filosofia sì, computer no: vera',
+  'filosofia no, computer no: vera',
 ];
+export const tavola = {
+  titolo: 'Tavola di verità della proposizione 1',
+  p: 'filosofia',
+  q: 'computer',
+  frase: 'la frase 1',
+  funzioni: 'Le sedici funzioni di verità',
+};
+export const scheda = { numero: 'Numero', fonte: 'Fonte', data: 'Data', limiti: 'Limiti' };
 
 export const chiSono = {
   titolo: 'Sono ciò che accade tra la filosofia e i computer.',
   codice: '<main id="chi-sono">',
   attacco:
     'Lavoro nel marketing di una scuola di formazione ad Ancona e ne curo i siti. Nel tempo libero costruisco strumenti miei, come Mercuriale. Cerco un ruolo junior nello sviluppo web o nel marketing.',
+  progetti: 'Guarda i progetti',
   spiegazione:
     'Wittgenstein scriveva le frasi così: V dove sono vere, F dove sono false. Il cerchio è la filosofia, il quadrato sono i computer, e la carta si apre dove la frase è vera. Cambia una lettera e guarda.',
   voci: [
@@ -136,6 +172,20 @@ export const progetti = {
     'È la regola di Mercuriale, il sito a cui lavoro nel tempo libero. Ecco un numero che la rispetta: scegli un paese.',
   fonte: 'Commissione Europea, bollettino petrolifero settimanale',
   limiti: 'Media nazionale: il distributore sotto casa può costare di più o di meno',
+  gruppo: 'Un litro di benzina, paese per paese',
+  // il nome del paese e come sta nella frase; {prezzo}, {dove}, {imposte} e {data} li riempie la pagina
+  paesi: {
+    Italy: ['Italia', 'in Italia'],
+    France: ['Francia', 'in Francia'],
+    Germany: ['Germania', 'in Germania'],
+    Spain: ['Spagna', 'in Spagna'],
+    Poland: ['Polonia', 'in Polonia'],
+    Netherlands: ['Paesi Bassi', 'nei Paesi Bassi'],
+  },
+  prezzo: '{prezzo}\u00a0€',
+  frase: 'per un litro di benzina {dove}. Il {imposte}% sono imposte: è la parte rossa della barra.',
+  fraseDatata:
+    'per un litro di benzina {dove}. Al {data} il {imposte}% erano imposte: è la parte rossa della barra.',
   voci: [
     {
       testo: 'Mercuriale riunisce i prezzi che paghiamo ogni giorno.',
@@ -284,6 +334,8 @@ export const pc = {
   ],
   alt: 'Modello in tre dimensioni del PC che si smonta: processore, disco, scheda video, memoria, alimentatore e scheda madre',
   nota: 'Mi ha insegnato più cose pratiche di qualsiasi corso: capire come comunicano i componenti, risolvere i problemi da solo, non avere paura di aprire la scatola nera.',
+  tasto: { spento: 'Rimonta e accendi', acceso: 'Spegni e smonta' },
+  serigrafia: 'Montato a mano, Y.C',
   // `id` è il nome che il modello 3D usa per lo stesso pezzo
   pezzi: [
     {

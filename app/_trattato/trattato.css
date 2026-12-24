@@ -1044,12 +1044,22 @@ html:not(.tre) .mosso {
 .barra button[aria-pressed='false']:hover {
   background: #3a382f;
 }
-.barra button {
+.barra button,
+.lingua {
   padding: 0 18px;
   border-left: 1px solid #4a473b;
 }
+.lingua {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+.lingua:hover {
+  background: #3a382f;
+}
 .barra input:focus-visible + span,
-.barra button:focus-visible {
+.barra button:focus-visible,
+.lingua:focus-visible {
   outline: 3px solid #ffd21a;
   outline-offset: 3px;
   z-index: 1;
@@ -1074,7 +1084,13 @@ h3 .tag {
   font-size: 0.94em;
 }
 
-/* Testo e Codice: il foglio nuovo entra di taglio */
+/* Testo e Codice, italiano e inglese: il foglio nuovo entra di taglio */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: lingua;
+  }
+}
 [data-tenda] * {
   transition: none !important;
 }
@@ -1084,7 +1100,8 @@ h3 .tag {
 ::view-transition-new(root) {
   animation: tenda 0.75s cubic-bezier(0.625, 0.05, 0, 1) both;
 }
-[data-tenda='torna']::view-transition-new(root) {
+[data-tenda='torna']::view-transition-new(root),
+:root:lang(it):active-view-transition-type(lingua)::view-transition-new(root) {
   animation-name: tenda-torna;
 }
 @keyframes tenda {
@@ -1242,7 +1259,8 @@ h3 .tag {
     min-width: 44px;
     padding: 0 7px;
   }
-  .barra button {
+  .barra button,
+  .lingua {
     padding: 0 12px;
   }
   .indice {

@@ -1,10 +1,10 @@
 // Il motore della pagina. Trova nell'HTML quello che gli serve, disegna solo quando qualcosa cambia
-// e si ferma del tutto quando `signal` viene interrotto.
+// e si ferma del tutto quando `signal` viene interrotto. `lettere` sono falso e vero: F e V, o F e T in inglese.
 import { animate as anima, remove as ferma, scrambleText as rimescola, stagger as sfalsa } from 'animejs';
 import { animate as muovi, stagger as scala } from 'motion';
 import { FS, VS } from './carta';
 
-export function avvia(signal) {
+export function avvia(signal, lettere) {
   const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const su = (el, tipo, fn, opz) => el.addEventListener(tipo, fn, { signal, ...opz });
@@ -76,9 +76,9 @@ export function avvia(signal) {
       for (let i = 0; i < x2; i++) for (let j = 0; j < x2; j++) dai(c * x2 + i, r * x2 + j, 2);
     };
     for (const ch of testo) {
-      if (ch === ',') {
+      if (ch === ',' || ch === '.') {
         punto(x, H - 1);
-        punto(x, H);
+        if (ch === ',') punto(x, H); // la virgola scende sotto la riga, il punto inglese no
         x += 2;
         continue;
       }
@@ -515,7 +515,8 @@ export function avvia(signal) {
   const voci = $$('.indice a'),
     firma = $('.firma'),
     quadro = $('.quadrato'),
-    barra = $('.barra');
+    barra = $('.barra'),
+    lingua = $('.lingua');
   let giro = 0,
     rullo,
     sinistra = false;
@@ -547,6 +548,7 @@ export function avvia(signal) {
       i === qui ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'),
     );
     $('meta[name=theme-color]').content = F[qui].carta;
+    lingua.hash = qui ? F[qui].el.id : ''; // l'altra lingua si apre alla stessa sezione
     posa(da < 0);
   }
   // il quadrato rotola fino al numero nuovo
@@ -565,13 +567,13 @@ export function avvia(signal) {
     else rullo = muovi(quadro, { x, y, rotate: giro }, { type: 'spring', visualDuration: 0.4, bounce: 0.18 });
   }
 
-  /* ---------- le lettere V e F ---------- */
+  /* ---------- le lettere del vero e del falso ---------- */
   const cifra = (s) => s.f.join('');
   function scrivi(s, da) {
     const c = cifra(s);
     $$('.vf', s.el).forEach((b, i) => {
       b.setAttribute('aria-pressed', !!s.f[i]);
-      b.textContent = s.f[i] ? 'V' : 'F';
+      b.textContent = lettere[s.f[i]];
     });
     $$('.gl', s.el).forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === c));
     const o = $('.nome', s.el);
@@ -913,6 +915,17 @@ export function avvia(signal) {
   });
   F[2].num = PASSI[2][0].dataset.num;
   misura();
+  /* intagliati, i fogli diventano più lunghi: chi arriva a un indirizzo come /en#p3 va riportato lì,
+     finché non comincia a muoversi da solo. Se la pagina è ricaricata, la posizione la rimette il browser */
+  let meta =
+    performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
+    /^#p\d/.test(location.hash) &&
+    document.getElementById(location.hash.slice(1));
+  const raggiungi = () => meta && meta.scrollIntoView({ behavior: 'instant' });
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((e) =>
+    su(window, e, () => (meta = null), { passive: true, capture: true }),
+  );
+  raggiungi();
   carica();
   let att;
   su(window, 'resize', () => {
@@ -936,6 +949,8 @@ export function avvia(signal) {
   su(window, 'scroll', chiedi, { passive: true });
   document.fonts.ready.then(() => {
     misura();
+    raggiungi();
+    meta = null;
     posa(true);
   });
   signal.addEventListener('abort', () => {

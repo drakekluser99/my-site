@@ -1,10 +1,8 @@
 // I mattoni della pagina: un foglio per proposizione, con le voci numerate e le tavole di verità.
 // Sono componenti server: il testo è già tutto nell'HTML, `motore.js` lo anima soltanto.
+// `c` sono i testi della lingua della pagina: `contenuti.js` o `contenuti.en.js`.
 import { Fragment } from 'react';
-import { CASI, FUNZIONI } from './contenuti';
 import { dataLunga } from './prezzi';
-
-const NOMI = Object.fromEntries(FUNZIONI);
 
 export function Testo({ codice, children }) {
   return (
@@ -55,7 +53,7 @@ export function Foglio({ n, f, sezione, col, colm, sim, capo, dopo, children }) 
   );
 }
 
-export function Voce({ n, voce, passo, num, img, children }) {
+export function Voce({ c, n, voce, passo, num, img, children }) {
   const id = `p${n.replace('.', '-')}`;
   const { testo, codice, righe, laboratorio, figura, scheda, link } = voce;
   const righeNumerate = laboratorio
@@ -102,7 +100,7 @@ export function Voce({ n, voce, passo, num, img, children }) {
           </div>
         )}
         {scheda && (
-          <Scheda stretta fonte={scheda.fonte} giorno={scheda.giorno} limiti={scheda.limiti}>
+          <Scheda c={c} stretta fonte={scheda.fonte} giorno={scheda.giorno} limiti={scheda.limiti}>
             <b>{scheda.numero[0]}</b>
             {scheda.numero[1]}
           </Scheda>
@@ -140,25 +138,25 @@ function Figura({ img, alt, quadra }) {
   );
 }
 
-export function Scheda({ stretta, fonte, giorno, limiti, children }) {
+export function Scheda({ c, stretta, fonte, giorno, limiti, children }) {
   return (
     <dl className={stretta ? 'scheda stretta' : 'scheda'}>
       <div>
-        <dt>Numero</dt>
+        <dt>{c.scheda.numero}</dt>
         <dd>{children}</dd>
       </div>
       <div>
-        <dt>Fonte</dt>
+        <dt>{c.scheda.fonte}</dt>
         <dd>{fonte}</dd>
       </div>
       <div>
-        <dt>Data</dt>
+        <dt>{c.scheda.data}</dt>
         <dd>
-          <time dateTime={giorno}>{dataLunga(giorno)}</time>
+          <time dateTime={giorno}>{dataLunga(giorno, c.sito.formato)}</time>
         </dd>
       </div>
       <div>
-        <dt>Limiti</dt>
+        <dt>{c.scheda.limiti}</dt>
         <dd>{limiti}</dd>
       </div>
     </dl>
@@ -166,65 +164,55 @@ export function Scheda({ stretta, fonte, giorno, limiti, children }) {
 }
 
 /* ---------- le tavole di verità ---------- */
-const lettere = (f) =>
+const lettere = (c, f) =>
   [...f].map((v, i) => (
-    <button
-      type="button"
-      className="vf"
-      key={i}
-      data-i={i}
-      aria-pressed={v === '1'}
-      aria-label={`${CASI[i]}: vera`}
-    >
-      {v === '1' ? 'V' : 'F'}
+    <button type="button" className="vf" key={i} data-i={i} aria-pressed={v === '1'} aria-label={c.CASI[i]}>
+      {c.LETTERE[v]}
     </button>
   ));
 
-export function Funzione({ f, perche }) {
+export function Funzione({ c, f, perche }) {
   return (
     <div className="funzione">
       <div className="formula">
         <span className="par">(</span>
-        {lettere(f)}
+        {lettere(c, f)}
         <span className="par">)</span>
         <span className="pq" aria-hidden="true">
           (<i>p</i>, <i>q</i>)
         </span>
       </div>
       <p>
-        <output className="nome">{NOMI[f]}</output>
+        <output className="nome">{nomeDi(c, f)}</output>
         <span className="perche">{perche}</span>
       </p>
     </div>
   );
 }
 
-export function Tavola({ f }) {
+export function Tavola({ c, f }) {
+  const riga = (valori) => [...valori].map((v, i) => <td key={i}>{c.LETTERE[v]}</td>);
   return (
     <table className="tavola">
-      <caption>Tavola di verità della proposizione 1</caption>
+      <caption>{c.tavola.titolo}</caption>
       <tbody>
         <tr>
           <th scope="row">
             <i className="segno tondo" aria-hidden="true" />
-            <i>p</i> filosofia
+            <i>p</i> {c.tavola.p}
           </th>
-          {['V', 'F', 'V', 'F'].map((v, i) => (
-            <td key={i}>{v}</td>
-          ))}
+          {riga('1010')}
         </tr>
         <tr>
           <th scope="row">
             <i className="segno" aria-hidden="true" />
-            <i>q</i> computer
+            <i>q</i> {c.tavola.q}
           </th>
-          {['V', 'V', 'F', 'F'].map((v, i) => (
-            <td key={i}>{v}</td>
-          ))}
+          {riga('1100')}
         </tr>
         <tr className="esito">
-          <th scope="row">la frase 1</th>
-          {lettere(f).map((b, i) => (
+          <th scope="row">{c.tavola.frase}</th>
+          {lettere(c, f).map((b, i) => (
             <td key={i}>{b}</td>
           ))}
         </tr>
@@ -233,12 +221,12 @@ export function Tavola({ f }) {
   );
 }
 
-export const nomeDi = (f) => NOMI[f];
+export const nomeDi = (c, f) => c.FUNZIONI.find(([g]) => g === f)[1];
 
-export function Laboratorio({ scelta }) {
+export function Laboratorio({ c, scelta }) {
   return (
-    <div className="lab" role="group" aria-label="Le sedici funzioni di verità">
-      {FUNZIONI.map(([f, nome]) => (
+    <div className="lab" role="group" aria-label={c.tavola.funzioni}>
+      {c.FUNZIONI.map(([f, nome]) => (
         <button type="button" className="gl" key={f} data-f={f} aria-pressed={f === scelta} aria-label={nome}>
           <Glifo f={f} />
         </button>
