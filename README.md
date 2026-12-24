@@ -1,13 +1,6 @@
-# Portfolio — Y.C (versione React / Next.js)
+# Portfolio di Y.C
 
-Conversione completa del portfolio da HTML statico a un vero progetto **Next.js 16** (App Router, JavaScript), con:
-
-- Tutte le sezioni del sito principale trasformate in componenti React
-- Sistema di traduzione IT/EN tramite React Context (invece dello swap di `innerHTML`)
-- CSS Modules per ogni pagina (nessuna collisione di stile tra le 7 pagine diverse)
-- Tutta la logica interattiva riscritta in hook React (`useState`, `useEffect`, `useRef`):
-  cursore custom, pioggia Matrix, terminale interattivo, menu mobile, accordion, toggle lingua
-- I 6 prototipi per i clienti come route separate (`/demo/ristorante`, `/demo/boutique`, ecc.)
+Il portfolio di Yuri Copparini, in **Next.js 16** (App Router, JavaScript). La home, «Il Trattato», è scritta come il *Tractatus* di Wittgenstein: sette frasi su sette fogli di carta, intagliati dove la frase è vera. Al foglio 6 la carta sparisce e sotto c'è un PC in 3D che si smonta scorrendo.
 
 ## Come avviarlo in locale
 
@@ -20,37 +13,36 @@ Apri [http://localhost:3000](http://localhost:3000).
 
 ## Come pubblicarlo
 
-```bash
-npm run build
-```
-
-Poi collega il repository a Vercel come faresti con qualsiasi altro progetto Next.js — Vercel riconosce automaticamente Next.js e configura tutto da solo (a differenza del sito statico, qui non serve più caricare `index.html` a mano: basta un `git push`).
+Il repository è collegato a Vercel: basta un `git push` su `main`. Ogni altro ramo riceve un'anteprima.
 
 ## Struttura del progetto
 
 ```
 app/
-  layout.js              ← layout radice: metadata, JSON-LD, favicon
-  page.js                ← sito principale (tutte le sezioni)
-  page.module.css         ← stili del sito principale
-  globals.css             ← reset CSS condiviso da tutta l'app
-  icon.png                 ← favicon (Next.js la rileva automaticamente)
-  demo/
-    ristorante/page.js + page.module.css
-    studio-professionale/page.js + page.module.css
-    boutique/page.js + page.module.css       ← AURA (fintech)
-    palestra/page.js + page.module.css
-    immobiliare/page.js + page.module.css
-    freelance/page.js + page.module.css       ← Marta Ferri (client component)
-lib/
-  i18n.jsx                 ← Context per la lingua IT/EN
-  translations.js          ← dizionario delle 100 stringhe tradotte
+  layout.js               ← metadata, JSON-LD
+  page.js                 ← la home: caratteri e Trattato
+  icon.svg                ← favicon
+  globals.css             ← reset CSS usato dai prototipi
+  _trattato/
+    contenuti.js          ← TUTTI i testi della home: si modificano qui
+    prezzi.js             ← prezzi della benzina, letti da Mercuriale
+    Trattato.jsx          ← le sette sezioni
+    Foglio.jsx            ← foglio, voci numerate, tavole di verità
+    trattato.css          ← stili e colori dei fogli
+    Motore.jsx            ← l'unico componente client: avvia motore.js
+    motore.js             ← animazioni, comandi, scorrimento
+    carta.js              ← shader WebGL della carta
+    pc.js                 ← il PC in 3D (three.js), caricato solo quando serve
+  _home-precedente/       ← la home di prima, conservata ma non pubblicata
+  demo/                   ← i sei prototipi per i clienti (/demo/ristorante, ...)
 public/
-  og-image.png              ← immagine anteprima social
+  og-image.jpg            ← immagine anteprima social
 ```
 
 ## Note tecniche
 
-- **Font**: caricati via `<link>` a Google Fonts (come nella versione HTML originale), non tramite `next/font/google` — scelta fatta per restare più vicini al comportamento del sito originale ed evitare una dipendenza dal fetch in fase di build.
-- **Immagini**: il logo, la foto e gli screenshot dei progetti restano incorporati come base64 direttamente nel codice (stessa scelta della versione statica) — un possibile prossimo passo, quando vorrai ottimizzare le performance, è spostarli in `public/` e usare `next/image`.
-- **Client vs Server Components**: la home page (`app/page.js`) è quasi interamente un Client Component, perché il sistema di traduzione è usato in modo pervasivo in tutta la pagina. È una scelta pragmatica — in un progetto più maturo si potrebbe suddividere ulteriormente per lasciare più contenuto come Server Component.
+- **Contenuti**: sono componenti server, quindi il testo è già nell'HTML e si legge anche senza JavaScript. Il motore lo anima soltanto.
+- **Prezzi**: arrivano dall'API pubblica di Mercuriale e si rinnovano al massimo ogni 12 ore. Se il servizio non risponde, la pagina usa l'ultima rilevazione controllata a mano, scritta in `prezzi.js`. La quota di imposte non è nell'API: va aggiornata lì, insieme alla sua data.
+- **Senza WebGL** la carta diventa un motivo in SVG e il PC un elenco dei sei pezzi. Con il movimento ridotto si vede subito il risultato finale.
+- **Caratteri**: Wittgenstein e Sometype Mono, serviti dal sito stesso con `next/font`.
+- **Librerie**: anime.js e Motion per le animazioni, three.js per il PC.
